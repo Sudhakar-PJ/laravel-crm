@@ -61,7 +61,7 @@ to **every** AI equally.
 - Has **real backend experience in Node/TypeScript**: an Express + PostgreSQL (RLS) multi-tenant SaaS API with BullMQ queues, JWT, PATs, webhooks, outbox pattern, audit logs, Zod, pino, vitest (a separate project, *not* part of this repo).
   → General backend concepts can move faster; **use "Bridge notes"** (see §5) to map them to Laravel.
 - **Location: India.** Use INR, GST, `Asia/Kolkata`, Indian SMS providers (MSG91 / Fast2SMS) and mention TRAI DLT rules where relevant.
-- **OS: Windows now, moving to Linux later.** Keep everything portable (no Windows-only paths, no hard-coded backslashes). Things that need Linux (Horizon, Supervisor, pcntl) wait until Module 23 or until Part 3 says the student is on Linux.
+- **OS: Linux** (switching from Windows before starting Module 0). Keep everything portable. Horizon, Supervisor, and Redis still wait until Module 23 (Production) as planned in the syllabus.
 - **Availability is irregular.** Some days 6–8 hours, some days nothing. So:
   - Every step must be **resumable**. Keep Part 3 accurate to the exact step.
   - After a gap, **recap before continuing** (see §3).
@@ -191,13 +191,13 @@ with email, SMS, reminders, real-time notifications, an API, and paid plans.
 | Roles | Hand-built gates/policies → `spatie/laravel-permission` |
 | Mail (dev) | Mailpit |
 | SMS | Driver-based custom channel: `log` driver (dev), MSG91 / Fast2SMS (real), Twilio optional |
-| Queues | `database` driver (Windows) → Redis + Horizon (Linux, Module 23) |
+| Queues | `database` driver (dev) → Redis + Horizon (Module 23) |
 | Real-time | Laravel Reverb + Laravel Echo |
 | PDFs | `barryvdh/laravel-dompdf` |
 | Billing | Laravel Cashier (Stripe test mode; Cashier Paddle sandbox as fallback — see Module 22) |
 | API | Laravel Sanctum + API Resources |
 | Tests | Pest |
-| Dev env | Windows: Laragon (or Herd + MySQL); later Linux |
+| Dev env | Linux (native PHP/MySQL/Node/Composer, or Docker/Sail) |
 
 ### User roles (inside a workspace)
 - **Owner** — billing, workspace settings, everything.
@@ -243,9 +243,9 @@ Steps are planned in detail by the instructor at the start of each module.
 Every module ends with: tests passing, 5-question quiz, one unguided exercise, commit.
 
 ### Module 0 — Setup & Laravel Tour
-**Concepts:** PHP/Composer/Node/MySQL/Git install on Windows (Laragon); required PHP extensions — verify with `php -m`; on Windows `intl` (needed by Laravel's `Number::` helpers, e.g. `Number::currency`, used from M2) and sometimes `zip`/`gd` ship with PHP but must be enabled by uncommenting `extension=…` in `php.ini`; `laravel new`; directory structure (Laravel 11+ slim skeleton); `.env` vs `config/` (`env()` only in config files, `config()` everywhere else, why); the request lifecycle (`public/index.php` → `bootstrap/app.php` → kernel → middleware → router → controller → response) — a *light* tour of the service container & providers (deep dive in Module 12); artisan (`list`, `make:*`, `route:list`, `tinker`, `about`) + a debug-commands cheat-sheet given in chat; Vite + Tailwind + Alpine wiring; debugging tools (`dd`, `dump`, the error page, `storage/logs`, `Log::info`); Laravel Pint; git init + `.gitignore`.
+**Concepts:** PHP/Composer/Node/MySQL/Git install on Linux; required PHP extensions — verify with `php -m` (on Linux, e.g. Ubuntu/Debian, install any missing `php8.3-*` packages such as `php8.3-intl`, needed by Laravel's `Number::` helpers like `Number::currency` from M2, plus `mysql`, `mbstring`, `xml`/`bcmath`, `gd`, `zip`); `laravel new`; directory structure (Laravel 11+ slim skeleton); `.env` vs `config/` (`env()` only in config files, `config()` everywhere else, why); the request lifecycle (`public/index.php` → `bootstrap/app.php` → kernel → middleware → router → controller → response) — a *light* tour of the service container & providers (deep dive in Module 12); artisan (`list`, `make:*`, `route:list`, `tinker`, `about`) + a debug-commands cheat-sheet given in chat; Vite + Tailwind + Alpine wiring; debugging tools (`dd`, `dump`, the error page, `storage/logs`, `Log::info`); Laravel Pint; git init + `.gitignore`.
 **Build:** fresh app in `pulsecrm/`, MySQL DB `pulsecrm`, Tailwind compiling, Alpine working on a test page, Mailpit running, first commit.
-**Instructor note:** Step 0.1 is always an **environment audit**: `php -v`, `php -m` (verify pdo_mysql, mbstring, openssl, bcmath, intl, gd, zip, fileinfo; enable missing ones in `php.ini`), `composer -V`, `node -v`, `npm -v`, `git --version`, `mysql --version`; fill Part 3's Environment table; recommend Laragon vs Herd + MySQL.
+**Instructor note:** Step 0.1 is always an **environment audit**: `php -v`, `php -m` (verify pdo_mysql, mbstring, openssl, bcmath, intl, gd, zip, fileinfo, pcntl; install any missing packages via the distro package manager), `composer -V`, `node -v`, `npm -v`, `git --version`, `mysql --version`; fill Part 3's Environment table.
 
 ### Module 1 — Routing, Controllers & Blade Foundations
 **Concepts:** route files (`web.php`, `console.php`), verbs, parameters & constraints, named routes, route groups/prefixes, fallback route, `route()`/`url()`; controllers (basic, invokable, resource), dependency injection into methods; `Request` object; responses (views, redirects, JSON, `back()`, `with()`); Blade: echoing & escaping (XSS), directives (`@if`, `@foreach`, `@forelse`, `@auth`, `@csrf`, `@method`, `@class`), layouts via **components** (`<x-layouts.app>`), anonymous vs class components; **component contract step**: `@props` with defaults, `$attributes` merging (`merge`, `class`, `only`, `except`), `@aware`, slots & named slots & slot attributes; `@stack`/`@push`, `@once`, partials/`@include`, view composers; flash messages; `__()` for UI strings (habit from day one); **error pages & exception basics**: custom 403/404/419/500 views, `abort()`, how Laravel 12 configures exceptions in `bootstrap/app.php` (`withExceptions`: `render`, `report`, `dontReport`), custom exception classes with their own `report()`/`render()`; active nav state.
@@ -293,7 +293,7 @@ Every module ends with: tests passing, 5-question quiz, one unguided exercise, c
 **Build:** quote/invoice emails, templated emails to contacts, email log, unsubscribe, tests.
 
 ### Module 11 — Queues, Jobs, Scheduler & Artisan Commands
-**Concepts:** why queues (fix Module 10's slowness); `database` queue driver, `queue:work` vs `queue:listen`, restarting workers after code changes; jobs (`ShouldQueue`, constructor serialization & `SerializesModels`, `handle()` DI); `tries`, `backoff`, `timeout`, `retryUntil`, `failed()` method, `queue:failed` / `queue:retry` / `queue:flush`; queued mailables; **job middleware** (`WithoutOverlapping`, `RateLimited`, `ThrottlesExceptions`); unique jobs; **chains & batches** (progress UI for a bulk email campaign); multiple queues & priorities; `afterCommit` (dispatching inside transactions); **Task scheduling** in `routes/console.php`: task due reminders, daily digest email, overdue invoice reminders, cleanup of expired invitations; `schedule:work` (Windows) vs cron (Linux), `schedule:list`, `schedule:test`, `withoutOverlapping()`, `onOneServer()` and why it matters with multiple servers; **custom artisan commands — a real one** (e.g. `crm:send-overdue-reminders {--workspace=} {--dry-run}`): `$signature` syntax, arguments/options, `handle()` DI, `ask`/`choice`/`confirm`/`secret`, progress bars, `table` output, exit codes, testing commands; **fakes cheat-sheet step**: `Queue::fake`, `Bus::fake`, `Mail::fake`, `Notification::fake`, `Event::fake`, `Http::fake`, `Storage::fake` side by side — what each intercepts and its key assertions.
+**Concepts:** why queues (fix Module 10's slowness); `database` queue driver, `queue:work` vs `queue:listen`, restarting workers after code changes; jobs (`ShouldQueue`, constructor serialization & `SerializesModels`, `handle()` DI); `tries`, `backoff`, `timeout`, `retryUntil`, `failed()` method, `queue:failed` / `queue:retry` / `queue:flush`; queued mailables; **job middleware** (`WithoutOverlapping`, `RateLimited`, `ThrottlesExceptions`); unique jobs; **chains & batches** (progress UI for a bulk email campaign); multiple queues & priorities; `afterCommit` (dispatching inside transactions); **Task scheduling** in `routes/console.php`: task due reminders, daily digest email, overdue invoice reminders, cleanup of expired invitations; `schedule:work` (local dev) vs cron (production), `schedule:list`, `schedule:test`, `withoutOverlapping()`, `onOneServer()` and why it matters with multiple servers; **custom artisan commands — a real one** (e.g. `crm:send-overdue-reminders {--workspace=} {--dry-run}`): `$signature` syntax, arguments/options, `handle()` DI, `ask`/`choice`/`confirm`/`secret`, progress bars, `table` output, exit codes, testing commands; **fakes cheat-sheet step**: `Queue::fake`, `Bus::fake`, `Mail::fake`, `Notification::fake`, `Event::fake`, `Http::fake`, `Storage::fake` side by side — what each intercepts and its key assertions.
 **Framework read:** `Queue/Worker.php`.
 **Build:** everything mail-related queued, bulk email campaign with batch progress, scheduler jobs, `crm:*` commands, tests.
 🌉 Compare with BullMQ workers/retries in the Node API.
@@ -376,16 +376,16 @@ Laravel Octane, multi-database tenancy, Filament admin panel comparison, Inertia
 ## Current position
 - **Module:** 0 — Setup & Laravel Tour
 - **Step:** not started
-- **Next action:** Start Module 0: give the module overview and write its planned steps into the step log below, then teach Step 0.1 — ask the student to run `php -v`, `php -m`, `composer -V`, `node -v`, `npm -v`, `git --version`, `mysql --version`, fill in the Environment table from the results, and recommend Laragon or Herd + MySQL accordingly.
+- **Next action:** Start Module 0: give the module overview and write its planned steps into the step log below, then teach Step 0.1 — ask the student to run `php -v`, `php -m`, `composer -V`, `node -v`, `npm -v`, `git --version`, `mysql --version` on Linux, and fill in the Environment table from the results.
 - **Last session:** 2026-12-03 (course planning only, no code yet)
 
 ## Environment
 | Item | Value |
 |---|---|
-| OS | Windows 10 (moving to Linux later) |
-| Local stack | TBD in Module 0 (Laragon recommended) |
+| OS | Linux (switching from Windows before starting M0) |
+| Local stack | TBD in Module 0 (Linux native / Docker) |
 | PHP version | TBD |
-| PHP extensions | TBD — need pdo_mysql, mbstring, openssl, bcmath, intl, gd, zip, fileinfo (pcntl on Linux) |
+| PHP extensions | TBD — need pdo_mysql, mbstring, openssl, bcmath, intl, gd, zip, fileinfo, pcntl |
 | Composer version | TBD |
 | Node / npm versions | TBD |
 | MySQL | TBD — DB name `pulsecrm` |
@@ -419,6 +419,7 @@ Laravel Octane, multi-database tenancy, Filament admin panel comparison, Inertia
 | 2026-12-03 | Rejected from 2nd review: making `intl` optional | Factually wrong — Laravel's `Number::` helpers require `intl`; kept mandatory, added Windows `php.ini` note in M0 |
 | 2026-12-03 | Replaced from 2nd review: hand-picked list of stubs to get `strict_types` | Design preference — layered enforcement (all stubs + Pint + arch test) is more robust |
 | 2026-12-03 | 3rd external review: explicit Module start/end procedures in §4; tag rule lives in step H; Step 0.1 = environment audit in M0 text; `SmsSender` declared a stand-in upfront; exact `pint.json` + "run Pint with no path". Rejected its claims that Pint processes `stubs/` (it only handles `.php`) and that omitting `preset` loses Laravel defaults (`laravel` is the default) | Closes the resumability gap at module boundaries |
+| 2026-12-03 | Switching to Linux before starting Module 0; updated M0 environment audit, tech stack, and OS notes from Windows/Laragon to Linux | Student is moving to Linux in a few days and will start the course there |
 
 ## Module checklist (★ = checkpoint, tag in git)
 - [ ] M0 Setup & Laravel Tour
@@ -468,5 +469,6 @@ _(Anything skipped, reordered or added, with reason.)_
 |---|---|---|---|---|
 | 2026-12-02 | Claude (Claude Code) | Opus 5.5 | — | Course design discussion; created AGENTS.md (single course file) + CLAUDE.md, GEMINI.md, README.md pointers |
 | 2026-12-03 | Claude (Claude Code) | Opus 5.5 | — | Reviewed external AI's syllabus review; restructured to 24 modules + optional A; added rules (source reading, strict_types, Next-action format). Then reviewed 2nd and 3rd external reviews and applied the agreed changes |
+| 2026-12-03 | Gemini | Gemini 4 Hydrogen (Medium) | — | Updated AGENTS.md for Linux-first start before Module 0 (removed Windows/Laragon/php.ini notes, added pcntl to M0 audit) |
 
 <!-- PROGRESS:END -->
