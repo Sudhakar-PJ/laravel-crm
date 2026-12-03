@@ -4,8 +4,7 @@ A step-by-step Laravel course where the student builds **PulseCRM** (a multi-ten
 with any AI assistant acting as instructor.
 
 **Everything lives in one file: [`AGENTS.md`](AGENTS.md)** — rules (Part 1), syllabus (Part 2),
-progress (Part 3). `CLAUDE.md` and `GEMINI.md` just point to it for tools that auto-load those names.
-The Laravel app goes in `pulsecrm/` (created in Module 0).
+progress (Part 3). The Laravel app goes in `pulsecrm/` (created in Module 0).
 
 ## Starting a session (any AI)
 
